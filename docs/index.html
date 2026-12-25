@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BI Analytics Engineering Warehouse | Elliot Cassem</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root { --bg:#F8FAFC; --card:#FFF; --ink:#0F172A; --muted:#64748B; --border:#E2E8F0; --accent:#4F46E5; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+    header { background:#1E1B4B; color:#FFF; padding:18px 28px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    header h1 { margin:0; font-size:1.25rem; }
+    header p { margin:3px 0 0; font-size:0.85rem; color:#C7D2FE; }
+    .pill { background:#312E81; color:#E0E7FF; padding:5px 11px; border-radius:999px; font-size:0.78rem; font-weight:600; }
+    .wrap { max-width:1280px; margin:0 auto; padding:20px; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(195px,1fr)); gap:14px; margin-bottom:18px; }
+    .kpi { background:var(--card); border:1px solid var(--border); border-top:3px solid var(--accent); border-radius:10px; padding:14px 16px; }
+    .kpi .l { font-size:0.75rem; color:var(--muted); font-weight:600; text-transform:uppercase; }
+    .kpi .v { font-size:1.5rem; font-weight:700; margin-top:6px; }
+    .kpi .s { font-size:0.78rem; color:var(--muted); margin-top:3px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(450px,1fr)); gap:16px; margin-bottom:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px 18px; }
+    .card h2 { margin:0 0 12px; font-size:1rem; }
+    .lineage { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; font-size:0.84rem; }
+    .stage { background:#F1F5F9; border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stage h3 { margin:0 0 8px; font-size:0.82rem; text-transform:uppercase; color:#4338CA; }
+    .stage code { display:block; background:#FFF; border:1px solid var(--border); border-radius:5px; padding:5px 8px; margin-bottom:6px; font-size:0.8rem; }
+    table { width:100%; border-collapse:collapse; font-size:0.86rem; }
+    th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--border); }
+    th { color:var(--muted); font-size:0.76rem; text-transform:uppercase; }
+    td.num, th.num { text-align:right; }
+    footer { text-align:center; color:var(--muted); font-size:0.8rem; padding:18px 0 28px; }
+    @media (max-width:720px) { .grid,.lineage { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>BI Analytics Engineering Warehouse (dbt-Style DAG + DuckDB)</h1>
+      <p>Staging &rarr; Intermediate &rarr; Marts &middot; Automated <code>schema.yml</code> Data Quality Contracts &middot; Synthetic Seeded Data</p>
+    </div>
+    <span class="pill" id="dqBadge">DQ Checks</span>
+  </header>
+  <div class="wrap">
+    <div class="kpis">
+      <div class="kpi"><div class="l">Enrolled Members</div><div class="v" id="kMembers">-</div><div class="s" id="kEnrollRate">-</div></div>
+      <div class="kpi" style="border-top-color:#0D9488"><div class="l">Engagement Rate</div><div class="v" id="kEngage">-</div><div class="s" id="kEngagedCount">-</div></div>
+      <div class="kpi" style="border-top-color:#2563EB"><div class="l">Total Reimbursed</div><div class="v" id="kReimb">-</div><div class="s" id="kClaims">-</div></div>
+      <div class="kpi" style="border-top-color:#D97706"><div class="l">Cost / Engaged Member</div><div class="v" id="kCpem">-</div><div class="s">Across 30 employer accounts</div></div>
+      <div class="kpi" style="border-top-color:#16A34A"><div class="l">Schema.yml Tests</div><div class="v" id="kDq">-</div><div class="s" id="kDedup">-</div></div>
+    </div>
+    <div class="grid">
+      <div class="card"><h2>Average Cohort Utilization Retention (Months 0&ndash;11)</h2><canvas id="cohortChart" height="145"></canvas></div>
+      <div class="card"><h2>Cost per Engaged Member by Care Pathway</h2><canvas id="pathwayChart" height="145"></canvas></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h2>Employer Tier Rollup (<code>mart_executive_kpis</code>)</h2>
+        <table>
+          <thead><tr><th>Tier</th><th class="num">Employers</th><th class="num">Enrolled</th><th class="num">Engage %</th><th class="num">Reimbursed</th><th class="num">Cost / Engaged</th></tr></thead>
+          <tbody id="tierTable"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Model Lineage (DAG Execution Order)</h2>
+        <div class="lineage">
+          <div class="stage"><h3>1. Staging (Views)</h3><code>stg_employer_accounts</code><code>stg_members (deduped)</code><code>stg_benefits_claims</code><code>stg_sessions</code></div>
+          <div class="stage"><h3>2. Intermediate</h3><code>int_member_utilization</code><code>int_monthly_cohorts</code></div>
+          <div class="stage"><h3>3. Marts (Tested)</h3><code>dim_employers</code><code>dim_members</code><code>fct_benefit_utilization</code><code>mart_executive_kpis</code></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>Built by Elliot Cassem &middot; Reproducible synthetic data (seed=42) &middot; <a href="https://github.com/cassem96-arch/bi-analytics-engineering-dbt-warehouse">View Repository on GitHub</a></footer>
+  <script>
+    const D = {"overall": {"total_employers": 30.0, "total_eligible": 75293.0, "enrolled_members": 6500.0, "engaged_members": 6388.0, "total_claims": 14200.0, "total_reimbursed": 17504869.35, "raw_member_rows": 6540.0, "enrollment_rate_pct": 8.63, "engagement_rate_pct": 98.28, "cost_per_engaged_member": 2740.27, "deduped_member_rows": 40}, "employer_tiers": [{"employer_tier": "Enterprise", "employer_count": 8, "eligible_employees": 47293.0, "enrolled_members": 4150.0, "engaged_members": 4081.0, "enrollment_rate_pct": 8.78, "engagement_rate_pct": 98.34, "total_reimbursed": 11384650.67, "cost_per_engaged_member": 2789.67}, {"employer_tier": "Mid-Market", "employer_count": 12, "eligible_employees": 23173.0, "enrolled_members": 1959.0, "engaged_members": 1925.0, "enrollment_rate_pct": 8.45, "engagement_rate_pct": 98.26, "total_reimbursed": 5137472.7, "cost_per_engaged_member": 2668.82}, {"employer_tier": "Growth", "employer_count": 10, "eligible_employees": 4827.0, "enrolled_members": 391.0, "engaged_members": 382.0, "enrollment_rate_pct": 8.1, "engagement_rate_pct": 97.7, "total_reimbursed": 982745.98, "cost_per_engaged_member": 2572.63}], "pathways": [{"care_pathway": "Fertility & IVF", "members": 2724, "engaged_members": 2681.0, "total_reimbursed": 7545051.19, "cost_per_engaged_member": 2814.27}, {"care_pathway": "Pregnancy & Postpartum", "members": 1957, "engaged_members": 1920.0, "total_reimbursed": 5201103.66, "cost_per_engaged_member": 2708.91}, {"care_pathway": "Menopause & Midlife", "members": 1369, "engaged_members": 1343.0, "total_reimbursed": 3656796.96, "cost_per_engaged_member": 2722.86}, {"care_pathway": "Adoption & Surrogacy", "members": 450, "engaged_members": 444.0, "total_reimbursed": 1101917.54, "cost_per_engaged_member": 2481.8}], "cohort_curve": [{"months_since_enroll": 0, "retention_pct": 45.833333333333336}, {"months_since_enroll": 1, "retention_pct": 66.8875}, {"months_since_enroll": 2, "retention_pct": 56.0075}, {"months_since_enroll": 3, "retention_pct": 45.445}, {"months_since_enroll": 4, "retention_pct": 35.964166666666664}, {"months_since_enroll": 5, "retention_pct": 27.034166666666664}, {"months_since_enroll": 6, "retention_pct": 22.4075}, {"months_since_enroll": 7, "retention_pct": 17.41}, {"months_since_enroll": 8, "retention_pct": 12.235}, {"months_since_enroll": 9, "retention_pct": 10.085833333333333}, {"months_since_enroll": 10, "retention_pct": 6.6433333333333335}, {"months_since_enroll": 11, "retention_pct": 6.848333333333334}], "dq_summary": {"total_checks": 22, "passed": 22, "failed": 0, "pass_rate_pct": 100.0}};
+    const o = D.overall;
+    document.getElementById("dqBadge").textContent = D.dq_summary.passed + "/" + D.dq_summary.total_checks + " Schema Tests Passing";
+    document.getElementById("kMembers").textContent = o.enrolled_members.toLocaleString();
+    document.getElementById("kEnrollRate").textContent = o.enrollment_rate_pct + "% of " + o.total_eligible.toLocaleString() + " eligible";
+    document.getElementById("kEngage").textContent = o.engagement_rate_pct + "%";
+    document.getElementById("kEngagedCount").textContent = o.engaged_members.toLocaleString() + " engaged members";
+    document.getElementById("kReimb").textContent = "$" + Math.round(o.total_reimbursed).toLocaleString();
+    document.getElementById("kClaims").textContent = o.total_claims.toLocaleString() + " benefit claims";
+    document.getElementById("kCpem").textContent = "$" + Math.round(o.cost_per_engaged_member).toLocaleString();
+    document.getElementById("kDq").textContent = D.dq_summary.passed + "/" + D.dq_summary.total_checks + " PASS";
+    document.getElementById("kDedup").textContent = o.deduped_member_rows + " duplicate raw members cleaned";
+
+    new Chart(document.getElementById("cohortChart"), {
+      type: "line",
+      data: {
+        labels: D.cohort_curve.map(c => "M" + c.months_since_enroll),
+        datasets: [{ label: "Active Retention (%)", data: D.cohort_curve.map(c => +c.retention_pct.toFixed(1)), borderColor: "#4F46E5", backgroundColor: "rgba(79,70,229,0.12)", fill: true, tension: 0.25 }]
+      },
+      options: { responsive: true, scales: { y: { beginAtZero: true } } }
+    });
+
+    new Chart(document.getElementById("pathwayChart"), {
+      type: "bar",
+      data: {
+        labels: D.pathways.map(p => p.care_pathway),
+        datasets: [{ label: "Cost / Engaged Member ($)", data: D.pathways.map(p => Math.round(p.cost_per_engaged_member)), backgroundColor: "#0F766E" }]
+      },
+      options: { indexAxis: "y", responsive: true }
+    });
+
+    const tb = document.getElementById("tierTable");
+    D.employer_tiers.forEach(t => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = "<td>" + t.employer_tier + "</td><td class='num'>" + t.employer_count + "</td><td class='num'>" + t.enrolled_members.toLocaleString() + "</td><td class='num'>" + t.engagement_rate_pct.toFixed(1) + "%</td><td class='num'>$" + Math.round(t.total_reimbursed).toLocaleString() + "</td><td class='num'>$" + Math.round(t.cost_per_engaged_member).toLocaleString() + "</td>";
+      tb.appendChild(tr);
+    });
+  </script>
+</body>
+</html>

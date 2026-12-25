@@ -1,0 +1,136 @@
+{
+  "overall": {
+    "total_employers": 30.0,
+    "total_eligible": 75293.0,
+    "enrolled_members": 6500.0,
+    "engaged_members": 6388.0,
+    "total_claims": 14200.0,
+    "total_reimbursed": 17504869.35,
+    "raw_member_rows": 6540.0,
+    "enrollment_rate_pct": 8.63,
+    "engagement_rate_pct": 98.28,
+    "cost_per_engaged_member": 2740.27,
+    "deduped_member_rows": 40
+  },
+  "employer_tiers": [
+    {
+      "employer_tier": "Enterprise",
+      "employer_count": 8,
+      "eligible_employees": 47293.0,
+      "enrolled_members": 4150.0,
+      "engaged_members": 4081.0,
+      "enrollment_rate_pct": 8.78,
+      "engagement_rate_pct": 98.34,
+      "total_reimbursed": 11384650.67,
+      "cost_per_engaged_member": 2789.67
+    },
+    {
+      "employer_tier": "Mid-Market",
+      "employer_count": 12,
+      "eligible_employees": 23173.0,
+      "enrolled_members": 1959.0,
+      "engaged_members": 1925.0,
+      "enrollment_rate_pct": 8.45,
+      "engagement_rate_pct": 98.26,
+      "total_reimbursed": 5137472.7,
+      "cost_per_engaged_member": 2668.82
+    },
+    {
+      "employer_tier": "Growth",
+      "employer_count": 10,
+      "eligible_employees": 4827.0,
+      "enrolled_members": 391.0,
+      "engaged_members": 382.0,
+      "enrollment_rate_pct": 8.1,
+      "engagement_rate_pct": 97.7,
+      "total_reimbursed": 982745.98,
+      "cost_per_engaged_member": 2572.63
+    }
+  ],
+  "pathways": [
+    {
+      "care_pathway": "Fertility & IVF",
+      "members": 2724,
+      "engaged_members": 2681.0,
+      "total_reimbursed": 7545051.19,
+      "cost_per_engaged_member": 2814.27
+    },
+    {
+      "care_pathway": "Pregnancy & Postpartum",
+      "members": 1957,
+      "engaged_members": 1920.0,
+      "total_reimbursed": 5201103.66,
+      "cost_per_engaged_member": 2708.91
+    },
+    {
+      "care_pathway": "Menopause & Midlife",
+      "members": 1369,
+      "engaged_members": 1343.0,
+      "total_reimbursed": 3656796.96,
+      "cost_per_engaged_member": 2722.86
+    },
+    {
+      "care_pathway": "Adoption & Surrogacy",
+      "members": 450,
+      "engaged_members": 444.0,
+      "total_reimbursed": 1101917.54,
+      "cost_per_engaged_member": 2481.8
+    }
+  ],
+  "cohort_curve": [
+    {
+      "months_since_enroll": 0,
+      "retention_pct": 45.833333333333336
+    },
+    {
+      "months_since_enroll": 1,
+      "retention_pct": 66.8875
+    },
+    {
+      "months_since_enroll": 2,
+      "retention_pct": 56.0075
+    },
+    {
+      "months_since_enroll": 3,
+      "retention_pct": 45.445
+    },
+    {
+      "months_since_enroll": 4,
+      "retention_pct": 35.964166666666664
+    },
+    {
+      "months_since_enroll": 5,
+      "retention_pct": 27.034166666666664
+    },
+    {
+      "months_since_enroll": 6,
+      "retention_pct": 22.4075
+    },
+    {
+      "months_since_enroll": 7,
+      "retention_pct": 17.41
+    },
+    {
+      "months_since_enroll": 8,
+      "retention_pct": 12.235
+    },
+    {
+      "months_since_enroll": 9,
+      "retention_pct": 10.085833333333333
+    },
+    {
+      "months_since_enroll": 10,
+      "retention_pct": 6.6433333333333335
+    },
+    {
+      "months_since_enroll": 11,
+      "retention_pct": 6.848333333333334
+    }
+  ],
+  "dq_summary": {
+    "total_checks": 22,
+    "passed": 22,
+    "failed": 0,
+    "pass_rate_pct": 100.0
+  }
+}

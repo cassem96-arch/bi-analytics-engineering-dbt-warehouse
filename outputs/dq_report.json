@@ -1,0 +1,162 @@
+{
+  "total_checks": 22,
+  "passed": 22,
+  "failed": 0,
+  "pass_rate_pct": 100.0,
+  "checks": [
+    {
+      "model": "dim_employers",
+      "column": "employer_id",
+      "test": "unique",
+      "failures": 0,
+      "status": "PASS"
+    },
+    {
+      "model": "dim_employers",
+      "column": "employer_id",
+      "test": "not_null",
+      "failures": 0,
+      "status": "PASS"
+    },
+    {
+      "model": "dim_employers",
+      "column": "employer_tier",
+      "test": "not_null",
+      "failures": 0,
+      "status": "PASS"
+    },
+    {
+      "model": "dim_employers",
+      "column": "employer_tier",
+      "test": "accepted_values",
+      "failures": 0,
+      "status": "PASS"
+    },
+    {
+      "model": "dim_employers",
+      "column": "eligible_employees",
+      "test": "not_null",
+      "failures": 0,
+      "status": "PASS"
+    },
+    {
+      "model": "dim_members",
+      "column": "member_id",
+      "test": "unique",
+      "failures": 0,
+      "status": "PASS"
+    },
+    {
+      "model": "dim_members",
+      "column": "member_id",
+      "test": "not_null",
+      "failures": 0,
+      "status": "PASS"
+    },
+    {
+      "model": "dim_members",
+      "column": "employer_id",
+      "test": "not_null",
+      "failures": 0,
+      "status": "PASS"
+    },
+    {
+      "model": "dim_members",
+      "column": "employer_id",
+      "test": "relationships->dim_employers.employer_id",
+      "failures": 0,
+      "status": "PASS"
+    },
+    {
+      "model": "dim_members",
+      "column": "care_pathway",
+      "test": "not_null",
+      "failures": 0,
+      "status": "PASS"
+    },
+    {
+      "model": "dim_members",
+      "column": "care_pathway",
+      "test": "accepted_values",
+      "failures": 0,
+      "status": "PASS"
+    },
+    {
+      "model": "fct_benefit_utilization",
+      "column": "claim_id",
+      "test": "unique",
+      "failures": 0,
+      "status": "PASS"
+    },
+    {
+      "model": "fct_benefit_utilization",
+      "column": "claim_id",
+      "test": "not_null",
+      "failures": 0,
+      "status": "PASS"
+    },
+    {
+      "model": "fct_benefit_utilization",
+      "column": "member_id",
+      "test": "not_null",
+      "failures": 0,
+      "status": "PASS"
+    },
+    {
+      "model": "fct_benefit_utilization",
+      "column": "member_id",
+      "test": "relationships->dim_members.member_id",
+      "failures": 0,
+      "status": "PASS"
+    },
+    {
+      "model": "fct_benefit_utilization",
+      "column": "employer_id",
+      "test": "not_null",
+      "failures": 0,
+      "status": "PASS"
+    },
+    {
+      "model": "fct_benefit_utilization",
+      "column": "employer_id",
+      "test": "relationships->dim_employers.employer_id",
+      "failures": 0,
+      "status": "PASS"
+    },
+    {
+      "model": "fct_benefit_utilization",
+      "column": "claim_status",
+      "test": "not_null",
+      "failures": 0,
+      "status": "PASS"
+    },
+    {
+      "model": "fct_benefit_utilization",
+      "column": "claim_status",
+      "test": "accepted_values",
+      "failures": 0,
+      "status": "PASS"
+    },
+    {
+      "model": "mart_executive_kpis",
+      "column": "employer_tier",
+      "test": "unique",
+      "failures": 0,
+      "status": "PASS"
+    },
+    {
+      "model": "mart_executive_kpis",
+      "column": "employer_tier",
+      "test": "not_null",
+      "failures": 0,
+      "status": "PASS"
+    },
+    {
+      "model": "mart_executive_kpis",
+      "column": "total_reimbursed",
+      "test": "not_null",
+      "failures": 0,
+      "status": "PASS"
+    }
+  ]
+}

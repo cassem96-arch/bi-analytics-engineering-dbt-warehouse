@@ -1,0 +1,63 @@
+version: 2
+
+models:
+  - name: dim_employers
+    description: "One row per employer benefit account with adoption and spend metrics."
+    columns:
+      - name: employer_id
+        tests: [unique, not_null]
+      - name: employer_tier
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["Enterprise", "Mid-Market", "Growth"]
+      - name: eligible_employees
+        tests: [not_null]
+
+  - name: dim_members
+    description: "One row per enrolled member with care pathway and engagement flags."
+    columns:
+      - name: member_id
+        tests: [unique, not_null]
+      - name: employer_id
+        tests:
+          - not_null
+          - relationships:
+              to: dim_employers
+              field: employer_id
+      - name: care_pathway
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["Fertility & IVF", "Pregnancy & Postpartum", "Menopause & Midlife", "Adoption & Surrogacy"]
+
+  - name: fct_benefit_utilization
+    description: "One row per submitted benefit utilization claim."
+    columns:
+      - name: claim_id
+        tests: [unique, not_null]
+      - name: member_id
+        tests:
+          - not_null
+          - relationships:
+              to: dim_members
+              field: member_id
+      - name: employer_id
+        tests:
+          - not_null
+          - relationships:
+              to: dim_employers
+              field: employer_id
+      - name: claim_status
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["Approved", "Pending", "Denied"]
+
+  - name: mart_executive_kpis
+    description: "Executive BI rollup by employer tier."
+    columns:
+      - name: employer_tier
+        tests: [unique, not_null]
+      - name: total_reimbursed
+        tests: [not_null]
